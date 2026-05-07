@@ -7,26 +7,26 @@ import java.util.ArrayList;
 import java.util.Iterator;
 import java.util.List;
 
-import com.rika.che.utils.calculate2.ValueHolder2;
-import com.rika.che.utils.calculate2.ValueHolderMeta;
+import com.rika.che.utils.valueHolder.ValueHolder;
+import com.rika.che.utils.valueHolder.ValueHolderMeta;
 import com.rika.che.utils.Date2;
 import com.fasterxml.jackson.core.JsonParser;
 import com.fasterxml.jackson.databind.DeserializationContext;
 import com.fasterxml.jackson.databind.JsonNode;
 import com.fasterxml.jackson.databind.deser.std.StdDeserializer;
 
-public class ValueHolder2Deserializer extends StdDeserializer<ValueHolder2> {
+public class ValueHolderDeserializer extends StdDeserializer<ValueHolder> {
 
-    public ValueHolder2Deserializer() {
+    public ValueHolderDeserializer() {
         this(null);
     }
 
-    private ValueHolder2Deserializer(Class<?> vc) {
+    private ValueHolderDeserializer(Class<?> vc) {
         super(vc);
     }
 
     @Override
-    public ValueHolder2 deserialize(JsonParser p, DeserializationContext cxt) throws IOException {
+    public ValueHolder deserialize(JsonParser p, DeserializationContext cxt) throws IOException {
         JsonNode treeNode = p.getCodec().readTree(p);
         Iterator<String> fieldNames = treeNode.fieldNames();
         List<String> fields = new ArrayList<>();
@@ -42,7 +42,7 @@ public class ValueHolder2Deserializer extends StdDeserializer<ValueHolder2> {
                 valueHolderMeta.addProperty(field, BigDecimal.class);
             }
         }
-        ValueHolder2 valueHolder = valueHolderMeta.generate();
+        ValueHolder valueHolder = valueHolderMeta.generate();
         for (String field : fields) {
             JsonNode jsonNode = treeNode.get(field);
             if (valueHolder.getFieldType(field) == LocalDate.class) {

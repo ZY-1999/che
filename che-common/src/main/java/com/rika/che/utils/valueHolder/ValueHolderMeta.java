@@ -1,4 +1,4 @@
-package com.rika.che.utils.calculate2;
+package com.rika.che.utils.valueHolder;
 
 import java.util.BitSet;
 import java.util.Collections;
@@ -9,7 +9,6 @@ import java.util.Objects;
 import java.util.Set;
 
 import com.rika.che.utils.Strings2;
-import com.rika.che.utils.collection.MapUtils;
 
 public class ValueHolderMeta {
 
@@ -65,15 +64,15 @@ public class ValueHolderMeta {
         fieldUsedIndexBitSet.set(unusedIndex);
     }
 
-    public ValueHolder2 generate() {
+    public ValueHolder generate() {
         Object[] values = new Object[threshold];
-        return new ValueHolder2(this, values);
+        return new ValueHolder(this, values);
     }
 
-    public ValueHolder2 generate(ValueHolder2... valueHolders) {
+    public ValueHolder generate(ValueHolder... valueHolders) {
         Object[] values = new Object[threshold];
-        ValueHolder2 generate = new ValueHolder2(this, values);
-        for (ValueHolder2 valueHolder : valueHolders) {
+        ValueHolder generate = new ValueHolder(this, values);
+        for (ValueHolder valueHolder : valueHolders) {
             generate.setValueFrom(valueHolder);
         }
         return generate;
@@ -95,12 +94,12 @@ public class ValueHolderMeta {
         }
     }
 
-    ValueHolder2 generate(Map<String, Object> valueMap) {
+    ValueHolder generate(Map<String, Object> valueMap) {
         return generate(Collections.singletonList(valueMap));
     }
 
-    ValueHolder2 generate(List<Map<String, Object>> valueMaps) {
-        ValueHolder2 v = this.generate();
+    ValueHolder generate(List<Map<String, Object>> valueMaps) {
+        ValueHolder v = this.generate();
         for (Map<String, Object> valueMap : valueMaps) {
             for (Map.Entry<String, Object> fieldEntry : valueMap.entrySet()) {
                 String field = fieldEntry.getKey();
@@ -171,7 +170,9 @@ public class ValueHolderMeta {
     }
 
     Map<String, Class<?>> obtainFieldTypeMap() {
-        return MapUtils.transformValue(fieldMetaMap, FieldMeta::getType);
+        Map<String, Class<?>> result = new LinkedHashMap<>();
+        fieldMetaMap.forEach((key, value) -> result.put(key, value.getType()));
+        return result;
     }
 
     Map<String, FieldMeta> obtainFieldMetaMap() {

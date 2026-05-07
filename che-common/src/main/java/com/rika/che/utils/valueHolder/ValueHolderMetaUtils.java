@@ -1,4 +1,4 @@
-package com.rika.che.utils.calculate2;
+package com.rika.che.utils.valueHolder;
 
 import java.beans.IntrospectionException;
 import java.beans.Introspector;
@@ -27,16 +27,6 @@ public class ValueHolderMetaUtils {
         Map<String, ValueHolderMeta.FieldMeta> clonedFieldMetaMap = valueHolderMeta.obtainFieldMetaMap();
         int threshold = valueHolderMeta.obtainThreshold();
         return new ValueHolderMeta(clonedFieldMetaMap, threshold);
-    }
-
-    static LinkedHashMap<String, ValueHolderMeta.FieldMeta> cloneFieldMetaMap(Map<String, ValueHolderMeta.FieldMeta> fieldMetaMap) {
-        LinkedHashMap<String, ValueHolderMeta.FieldMeta> clonedFieldMetaMap = new LinkedHashMap<>();
-        for (Map.Entry<String, ValueHolderMeta.FieldMeta> fieldMetaEntry : fieldMetaMap.entrySet()) {
-            String field = fieldMetaEntry.getKey();
-            ValueHolderMeta.FieldMeta fieldMeta = fieldMetaEntry.getValue();
-            clonedFieldMetaMap.put(field, new ValueHolderMeta.FieldMeta(fieldMeta.getType(), fieldMeta.getIndex()));
-        }
-        return clonedFieldMetaMap;
     }
 
     static ValueHolderMeta obtainValueHolderMetaForMerge(List<ValueHolderMeta> valueHolderMetas, Set<String> mergeFields) {

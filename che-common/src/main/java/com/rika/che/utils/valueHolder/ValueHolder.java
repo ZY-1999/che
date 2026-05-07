@@ -1,4 +1,4 @@
-package com.rika.che.utils.calculate2;
+package com.rika.che.utils.valueHolder;
 
 import java.util.ArrayList;
 import java.util.Arrays;
@@ -9,19 +9,19 @@ import java.util.Objects;
 import java.util.Set;
 
 import com.rika.che.utils.Strings2;
-import com.rika.che.utils.jackson.deserialize.ValueHolder2Deserializer;
-import com.rika.che.utils.jackson.serializer.ValueHolder2Serializer;
+import com.rika.che.utils.jackson.deserialize.ValueHolderDeserializer;
+import com.rika.che.utils.jackson.serializer.ValueHolderSerializer;
 import com.fasterxml.jackson.databind.annotation.JsonDeserialize;
 import com.fasterxml.jackson.databind.annotation.JsonSerialize;
 
-@JsonDeserialize(using = ValueHolder2Deserializer.class)
-@JsonSerialize(using = ValueHolder2Serializer.class)
-public class ValueHolder2 implements IValueHolder {
+@JsonDeserialize(using = ValueHolderDeserializer.class)
+@JsonSerialize(using = ValueHolderSerializer.class)
+public class ValueHolder implements IValueHolder {
 
     private ValueHolderMeta valueHolderMeta;
     private Object[] values;
 
-    ValueHolder2(ValueHolderMeta valueHolderMeta, Object[] values) {
+    ValueHolder(ValueHolderMeta valueHolderMeta, Object[] values) {
         this.valueHolderMeta = valueHolderMeta;
         this.values = values;
     }
@@ -30,10 +30,6 @@ public class ValueHolder2 implements IValueHolder {
         if (field == null) {
             return null;
         }
-        return getSimpleValue(field);
-    }
-
-    private Object getSimpleValue(String field) {
         int index = valueHolderMeta.obtainFieldIndex(field);
         resizeIfNeed();
         if (index == -1) {
@@ -58,7 +54,7 @@ public class ValueHolder2 implements IValueHolder {
 
     public void setValue(String field, Object value) {
         if (!containsField(field)) {
-            throw new IllegalArgumentException(Strings2.format("没有此属性，请先使用ValueHolder2Utils#addField添加属性:{}", field));
+            throw new IllegalArgumentException(Strings2.format("没有此属性，请先使用ValueHolderUtils#addField添加属性:{}", field));
         }
         if (value != null && !getFieldType(field).isAssignableFrom(value.getClass())) {
             throw new ClassCastException(value.getClass() + " cannot be cast to " + getFieldType(field) + ",field:" + field);
@@ -68,7 +64,7 @@ public class ValueHolder2 implements IValueHolder {
         values[index] = value;
     }
 
-    public void setValueFrom(ValueHolder2 valueHolder) {
+    public void setValueFrom(ValueHolder valueHolder) {
         for (String field : valueHolder.getFields()) {
             setValue(field, valueHolder.getValue(field));
         }
@@ -129,7 +125,7 @@ public class ValueHolder2 implements IValueHolder {
         return values;
     }
 
-    public static ValueHolder2 empty() {
+    public static ValueHolder empty() {
         ValueHolderMeta valueHolderMeta = new ValueHolderMeta(0);
         return valueHolderMeta.generate();
     }
@@ -137,14 +133,14 @@ public class ValueHolder2 implements IValueHolder {
     public static class MultiKey {
         private final Object[] keys;
 
-        MultiKey(List<String> fields, ValueHolder2 valueHolder) {
+        MultiKey(List<String> fields, ValueHolder valueHolder) {
             this.keys = new Object[fields.size()];
             for (int i = 0; i < fields.size(); i++) {
                 keys[i] = valueHolder.getValue(fields.get(i));
             }
         }
 
-        MultiKey(List<String> fields, ValueHolder2 valueHolder, boolean disallowNullKey) {
+        MultiKey(List<String> fields, ValueHolder valueHolder, boolean disallowNullKey) {
             this.keys = new Object[fields.size()];
             for (int i = 0; i < fields.size(); i++) {
                 String keyField = fields.get(i);

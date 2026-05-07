@@ -3,18 +3,18 @@ package com.rika.che.utils.jackson.serializer;
 import java.io.IOException;
 import java.util.Map;
 
-import com.rika.che.utils.calculate2.IValueHolder;
+import com.rika.che.utils.valueHolder.IValueHolder;
 import com.fasterxml.jackson.core.JsonGenerator;
 import com.fasterxml.jackson.databind.SerializerProvider;
 import com.fasterxml.jackson.databind.ser.std.StdSerializer;
 
-public class ValueHolder2Serializer extends StdSerializer<IValueHolder> {
+public class ValueHolderSerializer extends StdSerializer<IValueHolder> {
 
-    protected ValueHolder2Serializer() {
+    protected ValueHolderSerializer() {
         this(null);
     }
 
-    private ValueHolder2Serializer(Class<IValueHolder> t) {
+    private ValueHolderSerializer(Class<IValueHolder> t) {
         super(t);
     }
 
