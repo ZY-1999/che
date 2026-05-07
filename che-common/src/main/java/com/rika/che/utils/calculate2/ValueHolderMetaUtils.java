@@ -102,6 +102,29 @@ public class ValueHolderMetaUtils {
         return valueHolderMeta;
     }
 
+    static Map<String, Object> beanToMap(Object bean, boolean snakeCase) {
+        try {
+            Map<String, Object> valueMap = new LinkedHashMap<>();
+            PropertyDescriptor[] propertyDescriptors = Introspector.getBeanInfo(bean.getClass()).getPropertyDescriptors();
+            for (PropertyDescriptor pd : propertyDescriptors) {
+                Method getter = pd.getReadMethod();
+                Method setter = pd.getWriteMethod();
+                if (getter == null || setter == null) continue;
+                String fieldName = pd.getName();
+                if ("class".equals(fieldName)) continue;
+                try {
+                    Object value = getter.invoke(bean);
+                    String key = snakeCase ? Strings2.camelToUnderscore(fieldName) : fieldName;
+                    valueMap.put(key, value);
+                } catch (Exception ignored) {
+                }
+            }
+            return valueMap;
+        } catch (IntrospectionException e) {
+            throw new RuntimeException(e);
+        }
+    }
+
     static ValueHolderMeta createValueHolderMetaByClazz(Class<?> clazz, boolean snakeCase) {
         Map.Entry<Class<?>, Boolean> key = Map.entry(clazz, snakeCase);
         ValueHolderMeta valueHolderMeta = VALUE_HOLDER_META_CACHE.get(key);
