@@ -24,7 +24,7 @@ public class MaximumColumnWidthCacheProcessor implements ExportValueProcessor {
 
     @Override
     public void doProcess(ExportValueContext context, ValueWrapper valueWrapper) {
-        DataColumn dataColumn = context.getDataColumn();
+        DataColumn<?> dataColumn = context.getDataColumn();
         ExportContext exportContext = EXPORT_CONTEXT_THREAD_LOCAL.get();
         if (exportContext.isTitleLeafColumn() || exportContext.getActiveStage() != RowStage.TITLE) {
             maximumColumnWidth(dataColumn.getKey(), valueWrapper.getValue(), dataColumn.getWidth());

@@ -11,7 +11,7 @@ public class TextFormatProcessor implements ExportValueProcessor {
 
     @Override
     public void doProcess(ExportValueContext context, ValueWrapper valueWrapper) {
-        DataColumn dataColumn = context.getDataColumn();
+        DataColumn<?> dataColumn = context.getDataColumn();
         if (dataColumn.getFormat() != null && dataColumn.getFormat().isText()) {
             if (valueWrapper.getValue() != null) {
                 valueWrapper.setValue(valueWrapper.getValue().toString());

@@ -9,7 +9,7 @@ import com.rika.che.utils.export.valueobject.ExportContext;
 import com.rika.che.utils.export.valueobject.ExportValueContext;
 import com.rika.che.utils.export.valueobject.RowStage;
 import com.rika.che.utils.export.valueobject.ValueWrapper;
-import com.rika.che.utils.valueHolder.IValueHolder;
+import com.rika.che.utils.export.valueprovider.ValueProvider;
 
 import static com.rika.che.utils.export.Export2.EXPORT_CONTEXT_THREAD_LOCAL;
 
@@ -25,10 +25,10 @@ public class ExportValueProcessorChain {
         EXPORT_VALUE_PROCESSORS.add(new MaximumColumnWidthCacheProcessor());
     }
 
-    public static Object applyExportValueProcessors(DataColumn dataColumn, IValueHolder valueHolder, int columnIndex) {
+    public static Object applyExportValueProcessors(DataColumn<?> dataColumn, ValueProvider valueProvider, int columnIndex) {
         ExportContext exportContext = EXPORT_CONTEXT_THREAD_LOCAL.get();
         RowStage activeStage = exportContext.getActiveStage();
-        ExportValueContext exportValueContext = new ExportValueContext(dataColumn, valueHolder, columnIndex);
+        ExportValueContext exportValueContext = new ExportValueContext(dataColumn, valueProvider, columnIndex);
         ValueWrapper valueWrapper = new ValueWrapper(null);
 
         for (ExportValueProcessor exportValueProcessor : EXPORT_VALUE_PROCESSORS) {
