@@ -26,7 +26,7 @@ public class ExportContext {
     }
 
     private SXSSFSheet sheet;
-    private List<DataColumn> leafColumns;
+    private List<DataColumn<?>> leafColumns;
     private int dimensionSize;
     private PoiStyleContext poiStyleContext;
     private CreationHelper creationHelper;

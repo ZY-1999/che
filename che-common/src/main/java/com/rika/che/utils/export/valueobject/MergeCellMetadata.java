@@ -12,7 +12,7 @@ public class MergeCellMetadata {
     private int endRow;
     private int startCol;
     private int endCol;
-    private DataColumn sourceColumn;
+    private DataColumn<?> sourceColumn;
     private boolean leaf;
 
     public CellRangeAddress getMergeCell() {
