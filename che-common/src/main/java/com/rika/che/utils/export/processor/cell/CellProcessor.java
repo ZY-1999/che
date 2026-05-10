@@ -4,13 +4,13 @@ import org.apache.poi.ss.usermodel.Cell;
 
 import com.rika.che.utils.export.valueobject.DataColumn;
 import com.rika.che.utils.export.valueobject.ExportContext;
-import com.rika.che.utils.valueHolder.IValueHolder;
+import com.rika.che.utils.export.valueprovider.ValueProvider;
 
 import static com.rika.che.utils.export.Export2.EXPORT_CONTEXT_THREAD_LOCAL;
 
 public interface CellProcessor {
 
-    void processCell(DataColumn dataColumn, Cell cell, IValueHolder valueHolder);
+    void processCell(DataColumn<?> dataColumn, Cell cell, ValueProvider valueProvider);
 
     default ExportContext obtainExportContext() {
         return EXPORT_CONTEXT_THREAD_LOCAL.get();

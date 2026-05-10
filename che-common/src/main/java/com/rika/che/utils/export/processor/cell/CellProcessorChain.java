@@ -6,7 +6,7 @@ import org.apache.commons.compress.utils.Lists;
 import org.apache.poi.ss.usermodel.Cell;
 
 import com.rika.che.utils.export.valueobject.DataColumn;
-import com.rika.che.utils.valueHolder.IValueHolder;
+import com.rika.che.utils.export.valueprovider.ValueProvider;
 
 public class CellProcessorChain {
 
@@ -18,9 +18,9 @@ public class CellProcessorChain {
         CELL_PROCESSORS.add(new CellCommentProcessor());
     }
 
-    public static void applyCellProcessor(Cell cell, DataColumn dataColumn, IValueHolder valueHolder) {
+    public static void applyCellProcessor(Cell cell, DataColumn<?> dataColumn, ValueProvider valueProvider) {
         for (CellProcessor cellProcessor : CELL_PROCESSORS) {
-            cellProcessor.processCell(dataColumn, cell, valueHolder);
+            cellProcessor.processCell(dataColumn, cell, valueProvider);
         }
     }
 }

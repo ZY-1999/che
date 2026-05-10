@@ -8,14 +8,16 @@ import org.apache.poi.ss.usermodel.CreationHelper;
 import org.apache.poi.ss.usermodel.Hyperlink;
 
 import com.rika.che.utils.export.processor.value.ExportValueProcessorChain;
+import java.util.function.Function;
 import com.rika.che.utils.export.valueobject.DataColumn;
-import com.rika.che.utils.valueHolder.IValueHolder;
+import com.rika.che.utils.export.valueprovider.ValueProvider;
 
+@SuppressWarnings("unchecked")
 public class SetCellValueProcessor implements CellProcessor {
 
     @Override
-    public void processCell(DataColumn dataColumn, Cell cell, IValueHolder valueHolder) {
-        Object value = ExportValueProcessorChain.applyExportValueProcessors(dataColumn, valueHolder, cell.getColumnIndex());
+    public void processCell(DataColumn<?> dataColumn, Cell cell, ValueProvider valueProvider) {
+        Object value = ExportValueProcessorChain.applyExportValueProcessors(dataColumn, valueProvider, cell.getColumnIndex());
         if (value != null) {
             if (value instanceof String) {
                 cell.setCellValue((String) value);
@@ -34,12 +36,13 @@ public class SetCellValueProcessor implements CellProcessor {
             }
         }
 
-        if (dataColumn.getHyperlink() != null && valueHolder != null) {
-            String hyperLink = dataColumn.getHyperlink().apply(valueHolder);
+        if (dataColumn.getHyperlink() != null && valueProvider != null) {
+            Function rawHyperlink = dataColumn.getHyperlink();
+            String hyperLink = (String) rawHyperlink.apply(valueProvider.getSource());
             if (hyperLink != null) {
                 CreationHelper creationHelper = obtainExportContext().getCreationHelper();
                 Hyperlink hyperlink = creationHelper.createHyperlink(HyperlinkType.URL);
-                hyperlink.setAddress(dataColumn.getHyperlink().apply(valueHolder));
+                hyperlink.setAddress(hyperLink);
                 cell.setHyperlink(hyperlink);
             }
         }
