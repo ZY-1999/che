@@ -19,7 +19,7 @@ public class HyperlinkCellStyleProcessor implements CellStyleProcessor {
     public void process(CellStyleContext cellStyleContext, CellStyleWrapper cellStyleWrapper) {
         ExportContext exportContext = obtainExportContext();
         SXSSFWorkbook wb = exportContext.getSheet().getWorkbook();
-        DataColumn column = cellStyleContext.getDataColumn();
+        DataColumn<?> column = cellStyleContext.getDataColumn();
         if (column.getHyperlink() != null) {
             cloneCellStyleIfNeed(cellStyleWrapper);
             CellStyle cellStyle = cellStyleWrapper.getCellStyle();

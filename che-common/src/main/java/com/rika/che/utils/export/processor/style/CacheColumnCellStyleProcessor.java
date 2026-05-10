@@ -16,7 +16,7 @@ public class CacheColumnCellStyleProcessor implements CellStyleProcessor {
     @Override
     public void process(CellStyleContext cellStyleContext, CellStyleWrapper cellStyleWrapper) {
         ExportContext exportContext = obtainExportContext();
-        DataColumn column = cellStyleContext.getDataColumn();
+        DataColumn<?> column = cellStyleContext.getDataColumn();
         CellStyle cellStyle = cellStyleWrapper.getCellStyle();
         if (column.getDynamicBackgroundColor() == null && exportContext.getActiveStage().isNormal()) {
             Map<String, CellStyle> cellStyleMap = exportContext.getCellStyleMap();

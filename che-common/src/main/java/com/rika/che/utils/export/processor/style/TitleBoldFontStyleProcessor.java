@@ -18,7 +18,7 @@ public class TitleBoldFontStyleProcessor implements CellStyleProcessor {
     @Override
     public void process(CellStyleContext cellStyleContext, CellStyleWrapper cellStyleWrapper) {
         ExportContext exportContext = obtainExportContext();
-        DataColumn dataColumn = cellStyleContext.getDataColumn();
+        DataColumn<?> dataColumn = cellStyleContext.getDataColumn();
         if (exportContext.isBoldHeader() || BooleanUtils.isTrue(dataColumn.getBoldHeader())) {
             cloneCellStyleIfNeed(cellStyleWrapper);
             XSSFCellStyle cellStyle = (XSSFCellStyle) cellStyleWrapper.getCellStyle();

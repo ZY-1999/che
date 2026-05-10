@@ -22,7 +22,7 @@ public class TitleCellStyleProcessor implements CellStyleProcessor {
 
     @Override
     public void process(CellStyleContext cellStyleContext, CellStyleWrapper cellStyleWrapper) {
-        DataColumn column = cellStyleContext.getDataColumn();
+        DataColumn<?> column = cellStyleContext.getDataColumn();
         PoiStyleContext poiStyleContext = obtainPoiStyleContext();
         cellStyleWrapper.setCellStyle(poiStyleContext.getCenterTitleStyle());
         if (column.getHeaderBackgroundColor() != null) {

@@ -13,7 +13,7 @@ public class ColumnFormatCellStyleProcessor implements CellStyleProcessor {
     @Override
     public void process(CellStyleContext cellStyleContext, CellStyleWrapper cellStyleWrapper) {
         PoiStyleContext poiStyleContext = obtainPoiStyleContext();
-        DataColumn column = cellStyleContext.getDataColumn();
+        DataColumn<?> column = cellStyleContext.getDataColumn();
         if (column.getFormat() != null) {
             switch (column.getFormat()) {
                 case PRICE:

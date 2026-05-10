@@ -13,7 +13,7 @@ public class AlignCellStyleProcessor implements CellStyleProcessor {
 
     @Override
     public void process(CellStyleContext cellStyleContext, CellStyleWrapper cellStyleWrapper) {
-        DataColumn column = cellStyleContext.getDataColumn();
+        DataColumn<?> column = cellStyleContext.getDataColumn();
         if (column.getAlignment() != null) {
             cloneCellStyleIfNeed(cellStyleWrapper);
             CellStyle cellStyle = cellStyleWrapper.getCellStyle();

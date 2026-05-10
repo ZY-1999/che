@@ -11,7 +11,7 @@ import com.rika.che.utils.export.valueobject.CellStyleWrapper;
 import com.rika.che.utils.export.valueobject.DataColumn;
 import com.rika.che.utils.export.valueobject.ExportContext;
 import com.rika.che.utils.export.valueobject.RowStage;
-import com.rika.che.utils.valueHolder.IValueHolder;
+import com.rika.che.utils.export.valueprovider.ValueProvider;
 
 import static com.rika.che.utils.export.Export2.EXPORT_CONTEXT_THREAD_LOCAL;
 
@@ -33,7 +33,7 @@ public class CellStyleProcessorChain {
         CELL_STYLE_PROCESSORS.add(new CacheColumnCellStyleProcessor());
     }
 
-    public static CellStyle applyCellStyleProcessors(DataColumn dataColumn, IValueHolder valueHolder) {
+    public static CellStyle applyCellStyleProcessors(DataColumn<?> dataColumn, ValueProvider valueProvider) {
         ExportContext exportContext = EXPORT_CONTEXT_THREAD_LOCAL.get();
         Map<String, CellStyle> cellStyleCacheMap = exportContext.getCellStyleMap();
         RowStage activeStage = exportContext.getActiveStage();
@@ -41,7 +41,7 @@ public class CellStyleProcessorChain {
             return cellStyleCacheMap.get(dataColumn.getKey());
         }
 
-        CellStyleContext cellStyleContext = new CellStyleContext(dataColumn, valueHolder);
+        CellStyleContext cellStyleContext = new CellStyleContext(dataColumn, valueProvider);
         CellStyleWrapper cellStyleWrapper = new CellStyleWrapper(null, false);
         for (CellStyleProcessor cellStyleProcessor : CELL_STYLE_PROCESSORS) {
             if (cellStyleProcessor.support(activeStage)) {

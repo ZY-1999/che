@@ -3,6 +3,7 @@ package com.rika.che.utils.export.processor.style;
 import java.awt.Color;
 import java.util.Map;
 import java.util.Set;
+import java.util.function.BiFunction;
 
 import org.apache.commons.math3.util.Pair;
 import org.apache.poi.ss.usermodel.CellStyle;
@@ -16,17 +17,18 @@ import com.rika.che.utils.export.valueobject.CellStyleWrapper;
 import com.rika.che.utils.export.valueobject.DataColumn;
 import com.rika.che.utils.export.valueobject.RowStage;
 
-@SuppressWarnings("DuplicatedCode")
+@SuppressWarnings({"DuplicatedCode", "unchecked"})
 public class CustomBackgroundColorCellStyleProcessor implements CellStyleProcessor {
 
     @Override
     public void process(CellStyleContext cellStyleContext, CellStyleWrapper cellStyleWrapper) {
-        DataColumn column = cellStyleContext.getDataColumn();
+        DataColumn<?> column = cellStyleContext.getDataColumn();
         if (column.getDynamicBackgroundColor() == null) {
             return;
         }
         Map<Pair<String, Color>, CellStyle> cellColorStyleMap = obtainExportContext().getCellColorStyleMap();
-        Color color = column.getDynamicBackgroundColor().apply(cellStyleContext.getValueHolder(), column);
+        BiFunction rawBgColor = column.getDynamicBackgroundColor();
+        Color color = (Color) rawBgColor.apply(cellStyleContext.getValueProvider().getSource(), column);
         if (!cellColorStyleMap.containsKey(Pair.create(column.getKey(), color))) {
             cloneCellStyleIfNeed(cellStyleWrapper);
             XSSFCellStyle cellStyle = (XSSFCellStyle) cellStyleWrapper.getCellStyle();
