@@ -10,8 +10,6 @@ import java.util.function.Function;
 import org.apache.poi.ss.usermodel.HorizontalAlignment;
 import org.apache.poi.ss.usermodel.IndexedColors;
 
-import com.rika.che.utils.valueHolder.IValueHolder;
-
 import lombok.AllArgsConstructor;
 import lombok.Builder;
 import lombok.Getter;
@@ -21,21 +19,18 @@ import lombok.Setter;
 @Getter
 @Builder
 @AllArgsConstructor
-public class DataColumn {
-
-    // ---- 核心标识 ----
+@SuppressWarnings({"unchecked", "rawtypes"})
+public class DataColumn<T> {
 
     private String key;
 
     private String title;
 
-    private List<DataColumn> children;
+    private List<DataColumn<T>> children;
 
-    // ---- 数据提取 ----
+    private BiFunction<T, DataColumn<T>, Object> valueRenderer;
 
-    private BiFunction<IValueHolder, DataColumn, Object> valueRenderer;
-
-    private Function<IValueHolder, String> hyperlink;
+    private Function<T, String> hyperlink;
 
     private ColumnFormat format;
 
@@ -45,8 +40,6 @@ public class DataColumn {
 
     @Builder.Default
     private boolean dimensionAsPrefix = true;
-
-    // ---- header 样式 ----
 
     private Float headerHeight;
 
@@ -60,8 +53,6 @@ public class DataColumn {
 
     private IndexedColors headerFontColor;
 
-    // ---- 数据行样式 ----
-
     private Integer width;
 
     private boolean wrapText;
@@ -70,11 +61,9 @@ public class DataColumn {
 
     private IndexedColors backgroundColor;
 
-    private BiFunction<IValueHolder, DataColumn, Color> dynamicBackgroundColor;
+    private BiFunction<T, DataColumn<T>, Color> dynamicBackgroundColor;
 
-    private BiFunction<IValueHolder, DataColumn, String> noteRenderer;
-
-    // ---- 合并 ----
+    private BiFunction<T, DataColumn<T>, String> noteRenderer;
 
     private boolean mergeVertically;
 
@@ -85,79 +74,113 @@ public class DataColumn {
     private DataColumn() {
     }
 
-    public static DataColumn hyperlink(String title, String key, Function<IValueHolder, String> hyperlink) {
-        return DataColumn.builder().title(title).key(key).hyperlink(hyperlink).build();
+    public static <T> DataColumn<T> hyperlink(String title, String key, Function<T, String> hyperlink) {
+        DataColumnBuilder b = builder();
+        b.title(title).key(key).hyperlink(hyperlink);
+        return (DataColumn<T>) b.build();
     }
 
-    public static DataColumn valueRenderer(String key, BiFunction<IValueHolder, DataColumn, Object> valueRenderer) {
-        return DataColumn.builder().key(key).valueRenderer(valueRenderer).build();
+    public static <T> DataColumn<T> valueRenderer(String key, BiFunction<T, DataColumn<T>, Object> valueRenderer) {
+        DataColumnBuilder b = builder();
+        b.key(key).valueRenderer(valueRenderer);
+        return (DataColumn<T>) b.build();
     }
 
-    public static DataColumn noteRenderer(String key, BiFunction<IValueHolder, DataColumn, String> noteRenderer) {
-        return DataColumn.builder().key(key).noteRenderer(noteRenderer).build();
+    public static <T> DataColumn<T> noteRenderer(String key, BiFunction<T, DataColumn<T>, String> noteRenderer) {
+        DataColumnBuilder b = builder();
+        b.key(key).noteRenderer(noteRenderer);
+        return (DataColumn<T>) b.build();
     }
 
-    public static DataColumn of(String key) {
-        return DataColumn.builder().key(key).build();
+    public static <T> DataColumn<T> of(String key) {
+        DataColumnBuilder b = builder();
+        b.key(key);
+        return (DataColumn<T>) b.build();
     }
 
-    public static DataColumn of(String title, String key) {
-        return DataColumn.builder().title(title).key(key).build();
+    public static <T> DataColumn<T> of(String title, String key) {
+        DataColumnBuilder b = builder();
+        b.title(title).key(key);
+        return (DataColumn<T>) b.build();
     }
 
-    public static DataColumn headerNote(String title, String key, String headerNote) {
-        return DataColumn.builder().title(title).key(key).headerNote(headerNote).build();
+    public static <T> DataColumn<T> headerNote(String title, String key, String headerNote) {
+        DataColumnBuilder b = builder();
+        b.title(title).key(key).headerNote(headerNote);
+        return (DataColumn<T>) b.build();
     }
 
-    public static DataColumn dimension(String title, String key, List<String> dimensions) {
-        return DataColumn.builder().title(title).key(key).dimensions(dimensions).build();
+    public static <T> DataColumn<T> dimension(String title, String key, List<String> dimensions) {
+        DataColumnBuilder b = builder();
+        b.title(title).key(key).dimensions(dimensions);
+        return (DataColumn<T>) b.build();
     }
 
-    public static DataColumn dimension(String title, String key, boolean dimensionAsPrefix, List<String> dimensions) {
-        return DataColumn.builder().title(title).key(key).dimensions(dimensions).dimensionAsPrefix(dimensionAsPrefix).build();
+    public static <T> DataColumn<T> dimension(String title, String key, boolean dimensionAsPrefix, List<String> dimensions) {
+        DataColumnBuilder b = builder();
+        b.title(title).key(key).dimensions(dimensions).dimensionAsPrefix(dimensionAsPrefix);
+        return (DataColumn<T>) b.build();
     }
 
-    public static DataColumn dimension(String title, String key, String... dimensions) {
-        return DataColumn.builder().title(title).key(key).dimensions(Arrays.asList(dimensions)).build();
+    public static <T> DataColumn<T> dimension(String title, String key, String... dimensions) {
+        DataColumnBuilder b = builder();
+        b.title(title).key(key).dimensions(Arrays.asList(dimensions));
+        return (DataColumn<T>) b.build();
     }
 
-    public static DataColumn dimension(String title, String key, boolean dimensionAsPrefix, String... dimensions) {
-        return DataColumn.builder().title(title).key(key).dimensionAsPrefix(dimensionAsPrefix).dimensions(Arrays.asList(dimensions)).build();
+    public static <T> DataColumn<T> dimension(String title, String key, boolean dimensionAsPrefix, String... dimensions) {
+        DataColumnBuilder b = builder();
+        b.title(title).key(key).dimensionAsPrefix(dimensionAsPrefix).dimensions(Arrays.asList(dimensions));
+        return (DataColumn<T>) b.build();
     }
 
-    public static DataColumn of(String title, String key, ColumnFormat format) {
-        return DataColumn.builder().title(title).key(key).format(format).build();
+    public static <T> DataColumn<T> of(String title, String key, ColumnFormat format) {
+        DataColumnBuilder b = builder();
+        b.title(title).key(key).format(format);
+        return (DataColumn<T>) b.build();
     }
 
-    public static DataColumn valueRenderer(String title, String key, BiFunction<IValueHolder, DataColumn, Object> valueRenderer) {
-        return DataColumn.builder().title(title).key(key).valueRenderer(valueRenderer).build();
+    public static <T> DataColumn<T> valueRenderer(String title, String key, BiFunction<T, DataColumn<T>, Object> valueRenderer) {
+        DataColumnBuilder b = builder();
+        b.title(title).key(key).valueRenderer(valueRenderer);
+        return (DataColumn<T>) b.build();
     }
 
-    public static DataColumn valueRenderer(String title, String key, BiFunction<IValueHolder, DataColumn, Object> valueRenderer, ColumnFormat format) {
-        return DataColumn.builder().title(title).key(key).valueRenderer(valueRenderer).format(format).build();
+    public static <T> DataColumn<T> valueRenderer(String title, String key, BiFunction<T, DataColumn<T>, Object> valueRenderer, ColumnFormat format) {
+        DataColumnBuilder b = builder();
+        b.title(title).key(key).valueRenderer(valueRenderer).format(format);
+        return (DataColumn<T>) b.build();
     }
 
-    public static DataColumn noteRenderer(String title, String key, BiFunction<IValueHolder, DataColumn, String> noteRenderer) {
-        return DataColumn.builder().title(title).key(key).noteRenderer(noteRenderer).build();
+    public static <T> DataColumn<T> noteRenderer(String title, String key, BiFunction<T, DataColumn<T>, String> noteRenderer) {
+        DataColumnBuilder b = builder();
+        b.title(title).key(key).noteRenderer(noteRenderer);
+        return (DataColumn<T>) b.build();
     }
 
-    public static DataColumn noteRenderer(String title, String key, BiFunction<IValueHolder, DataColumn, String> noteRenderer, ColumnFormat format) {
-        return DataColumn.builder().title(title).key(key).noteRenderer(noteRenderer).format(format).build();
+    public static <T> DataColumn<T> noteRenderer(String title, String key, BiFunction<T, DataColumn<T>, String> noteRenderer, ColumnFormat format) {
+        DataColumnBuilder b = builder();
+        b.title(title).key(key).noteRenderer(noteRenderer).format(format);
+        return (DataColumn<T>) b.build();
     }
 
-    public static DataColumn of(String title, List<DataColumn> children) {
-        return DataColumn.builder().title(title).children(children).build();
+    public static <T> DataColumn<T> of(String title, List<DataColumn<T>> children) {
+        DataColumnBuilder b = builder();
+        b.title(title).children(children);
+        return (DataColumn<T>) b.build();
     }
 
-    public static DataColumn of(String title, List<DataColumn> children, String headerNote) {
-        return DataColumn.builder().title(title).headerNote(headerNote).children(children).build();
+    public static <T> DataColumn<T> of(String title, List<DataColumn<T>> children, String headerNote) {
+        DataColumnBuilder b = builder();
+        b.title(title).headerNote(headerNote).children(children);
+        return (DataColumn<T>) b.build();
     }
 
     @Override
     public boolean equals(Object o) {
         if (this == o) return true;
         if (o == null || getClass() != o.getClass()) return false;
-        DataColumn column = (DataColumn) o;
+        DataColumn<?> column = (DataColumn<?>) o;
         return Objects.equals(key, column.key) && Objects.equals(format, column.format);
     }
 
