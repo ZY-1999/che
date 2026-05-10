@@ -29,7 +29,7 @@ public class RowProvider {
         this.sheet = exportContext.getSheet();
         this.currentRow = RowProvider.resolveCurrentRow(sheet);
         this.rowPropertySetters = Lists.newArrayList();
-        List<DataColumn> leafColumns = exportContext.getLeafColumns();
+        List<DataColumn<?>> leafColumns = exportContext.getLeafColumns();
         boolean shouldSetStandardHeight = leafColumns.stream().noneMatch(DataColumn::isWrapText);
         rowPropertySetters.add(new NormalRowHeightSetter(shouldSetStandardHeight));
         rowPropertySetters.add(new TitleRowHeightSetter());
