@@ -2,7 +2,7 @@ package com.rika.che.utils.export.processor.style;
 
 import java.util.Set;
 
-import com.rika.che.utils.excel.base.PoiStyleContext;
+import com.rika.che.utils.export.valueobject.PoiStyleContext;
 import com.rika.che.utils.export.valueobject.CellStyleContext;
 import com.rika.che.utils.export.valueobject.CellStyleWrapper;
 import com.rika.che.utils.export.valueobject.DataColumn;

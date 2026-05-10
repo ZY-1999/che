@@ -7,6 +7,8 @@ import java.util.Objects;
 import java.util.concurrent.Future;
 import java.util.concurrent.TimeUnit;
 
+import org.jspecify.annotations.Nullable;
+
 public final class Future2 {
 
     private Future2() {
@@ -16,7 +18,7 @@ public final class Future2 {
         return waitDone(future, null, null);
     }
 
-    public static <T> T waitDone(Future<T> future, Integer timeout, TimeUnit unit) {
+    public static <T> T waitDone(Future<T> future, @Nullable Integer timeout, @Nullable TimeUnit unit) {
         List<T> results = waitAllDone(Collections.singletonList(future), timeout, unit);
         return results.get(0);
     }
@@ -29,7 +31,7 @@ public final class Future2 {
         return Streams2.flatMap(waitAllDone(futures, null, null));
     }
 
-    public static <T> List<T> waitAllDone(Iterable<Future<T>> futures, Integer timeout, TimeUnit unit) {
+    public static <T> List<T> waitAllDone(Iterable<Future<T>> futures, @Nullable Integer timeout, @Nullable TimeUnit unit) {
         List<T> resultList = new ArrayList<>();
         for (Future<T> future : futures) {
             try {
@@ -52,7 +54,7 @@ public final class Future2 {
         waitAllDoneVoid(futures, null, null);
     }
 
-    public static void waitAllDoneVoid(List<? extends Future<?>> futures, Integer timeout, TimeUnit unit) {
+    public static void waitAllDoneVoid(List<? extends Future<?>> futures, @Nullable Integer timeout, @Nullable TimeUnit unit) {
         for (Future<?> future : futures) {
             try {
                 if (timeout != null) {

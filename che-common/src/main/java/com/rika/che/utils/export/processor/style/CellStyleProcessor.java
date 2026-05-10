@@ -4,7 +4,7 @@ import org.apache.poi.ss.usermodel.CellStyle;
 import org.apache.poi.ss.usermodel.Font;
 import org.apache.poi.xssf.usermodel.XSSFCellStyle;
 
-import com.rika.che.utils.excel.base.PoiStyleContext;
+import com.rika.che.utils.export.valueobject.PoiStyleContext;
 import com.rika.che.utils.export.processor.StageApplicable;
 import com.rika.che.utils.export.valueobject.CellStyleContext;
 import com.rika.che.utils.export.valueobject.CellStyleWrapper;

@@ -4,8 +4,6 @@ import java.awt.Color;
 import java.util.Map;
 import java.util.Set;
 import java.util.function.BiFunction;
-
-import org.apache.commons.math3.util.Pair;
 import org.apache.poi.ss.usermodel.CellStyle;
 import org.apache.poi.ss.usermodel.FillPatternType;
 import org.apache.poi.xssf.usermodel.DefaultIndexedColorMap;
@@ -26,10 +24,10 @@ public class CustomBackgroundColorCellStyleProcessor implements CellStyleProcess
         if (column.getDynamicBackgroundColor() == null) {
             return;
         }
-        Map<Pair<String, Color>, CellStyle> cellColorStyleMap = obtainExportContext().getCellColorStyleMap();
+        Map<Map.Entry<String, Color>, CellStyle> cellColorStyleMap = obtainExportContext().getCellColorStyleMap();
         BiFunction rawBgColor = column.getDynamicBackgroundColor();
         Color color = (Color) rawBgColor.apply(cellStyleContext.getValueProvider().getSource(), column);
-        if (!cellColorStyleMap.containsKey(Pair.create(column.getKey(), color))) {
+        if (!cellColorStyleMap.containsKey(Map.entry(column.getKey(), color))) {
             cloneCellStyleIfNeed(cellStyleWrapper);
             XSSFCellStyle cellStyle = (XSSFCellStyle) cellStyleWrapper.getCellStyle();
             if (color != null) {
@@ -37,9 +35,9 @@ public class CustomBackgroundColorCellStyleProcessor implements CellStyleProcess
                 cellStyle.setFillForegroundColor(xssfColor);
                 cellStyle.setFillPattern(FillPatternType.SOLID_FOREGROUND);
             }
-            cellColorStyleMap.put(Pair.create(column.getKey(), color), cellStyle);
+            cellColorStyleMap.put(Map.entry(column.getKey(), color), cellStyle);
         } else {
-            cellStyleWrapper.setCellStyle(cellColorStyleMap.get(Pair.create(column.getKey(), color)));
+            cellStyleWrapper.setCellStyle(cellColorStyleMap.get(Map.entry(column.getKey(), color)));
             cellStyleWrapper.setCloned(true);
         }
     }

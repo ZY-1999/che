@@ -5,7 +5,6 @@ import java.util.Set;
 import org.apache.poi.ss.usermodel.Row;
 
 import com.rika.che.utils.export.valueobject.RowStage;
-import com.google.common.collect.ImmutableSet;
 
 public class TitleRowHeightSetter implements RowPropertySetter {
 
@@ -18,6 +17,6 @@ public class TitleRowHeightSetter implements RowPropertySetter {
 
     @Override
     public Set<RowStage> applyStage() {
-        return ImmutableSet.of(RowStage.TITLE);
+        return Set.of(RowStage.TITLE);
     }
 }

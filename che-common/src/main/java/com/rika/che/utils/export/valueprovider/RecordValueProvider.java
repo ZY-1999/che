@@ -1,14 +1,14 @@
 package com.rika.che.utils.export.valueprovider;
 
 import java.lang.reflect.Method;
-import java.lang.reflect.RecordComponent;
 import java.util.Map;
 import java.util.Objects;
-import java.util.concurrent.ConcurrentHashMap;
+
+import org.jspecify.annotations.Nullable;
+
+import com.rika.che.utils.bean.BeanAccessor;
 
 public class RecordValueProvider implements ValueProvider {
-
-    private static final Map<Class<?>, Map<String, Method>> CLASS_ACCESSOR_CACHE = new ConcurrentHashMap<>();
 
     private final Object record;
     private final Map<String, Method> accessorMap;
@@ -18,10 +18,11 @@ public class RecordValueProvider implements ValueProvider {
             throw new IllegalArgumentException("Object is not a record: " + record.getClass().getName());
         }
         this.record = record;
-        this.accessorMap = CLASS_ACCESSOR_CACHE.computeIfAbsent(record.getClass(), RecordValueProvider::resolveAccessors);
+        this.accessorMap = BeanAccessor.accessors(record.getClass());
     }
 
     @Override
+    @Nullable
     public Object getValue(String key) {
         Method accessor = accessorMap.get(key);
         if (accessor == null) {
@@ -37,13 +38,5 @@ public class RecordValueProvider implements ValueProvider {
     @Override
     public Object getSource() {
         return record;
-    }
-
-    private static Map<String, Method> resolveAccessors(Class<?> clazz) {
-        Map<String, Method> accessors = new ConcurrentHashMap<>();
-        for (RecordComponent component : clazz.getRecordComponents()) {
-            accessors.put(component.getName(), component.getAccessor());
-        }
-        return accessors;
     }
 }

@@ -3,7 +3,7 @@ package com.rika.che.utils.export;
 import java.util.List;
 import java.util.Objects;
 
-import org.apache.commons.compress.utils.Lists;
+import java.util.ArrayList;
 
 import com.rika.che.utils.export.policy.DefaultRowWritePolicy;
 import com.rika.che.utils.export.policy.RowWritePolicy;
@@ -15,7 +15,7 @@ import static com.rika.che.utils.export.Export2.EXPORT_CONTEXT_THREAD_LOCAL;
 
 class RowWriter {
 
-    private static final List<RowWritePolicy> ROW_WRITE_POLICIES = Lists.newArrayList();
+    private static final List<RowWritePolicy> ROW_WRITE_POLICIES = new ArrayList<>();
 
     static {
         ROW_WRITE_POLICIES.add(new DefaultRowWritePolicy());

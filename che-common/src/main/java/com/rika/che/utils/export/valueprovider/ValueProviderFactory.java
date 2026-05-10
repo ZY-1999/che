@@ -4,6 +4,8 @@ import java.util.Collections;
 import java.util.List;
 import java.util.stream.Collectors;
 
+import org.jspecify.annotations.Nullable;
+
 import com.rika.che.utils.valueHolder.IValueHolder;
 
 public class ValueProviderFactory {
@@ -18,7 +20,7 @@ public class ValueProviderFactory {
         return new JavaBeanValueProvider(source);
     }
 
-    public static List<ValueProvider> createAll(List<?> sources) {
+    public static List<ValueProvider> createAll(@Nullable List<?> sources) {
         if (sources == null || sources.isEmpty()) {
             return Collections.emptyList();
         }

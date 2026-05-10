@@ -7,7 +7,6 @@ import com.rika.che.utils.export.valueobject.DataColumn;
 import com.rika.che.utils.export.valueobject.ExportValueContext;
 import com.rika.che.utils.export.valueobject.RowStage;
 import com.rika.che.utils.export.valueobject.ValueWrapper;
-import com.google.common.collect.ImmutableSet;
 
 @SuppressWarnings("unchecked")
 public class ExportRenderValueExtractProcessor implements ExportValueProcessor {
@@ -23,6 +22,6 @@ public class ExportRenderValueExtractProcessor implements ExportValueProcessor {
 
     @Override
     public Set<RowStage> applyStage() {
-        return ImmutableSet.of(RowStage.NORMAL);
+        return Set.of(RowStage.NORMAL);
     }
 }

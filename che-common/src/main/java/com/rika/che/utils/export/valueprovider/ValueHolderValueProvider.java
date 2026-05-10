@@ -2,6 +2,8 @@ package com.rika.che.utils.export.valueprovider;
 
 import java.util.Objects;
 
+import org.jspecify.annotations.Nullable;
+
 import com.rika.che.utils.valueHolder.IValueHolder;
 
 public class ValueHolderValueProvider implements ValueProvider {
@@ -13,6 +15,7 @@ public class ValueHolderValueProvider implements ValueProvider {
     }
 
     @Override
+    @Nullable
     public Object getValue(String key) {
         return valueHolder.getValue(key);
     }

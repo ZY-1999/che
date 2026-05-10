@@ -9,14 +9,13 @@ import org.apache.poi.xssf.usermodel.DefaultIndexedColorMap;
 import org.apache.poi.xssf.usermodel.XSSFCellStyle;
 import org.apache.poi.xssf.usermodel.XSSFColor;
 
-import com.rika.che.utils.excel.base.PoiStyleContext;
+import com.rika.che.utils.export.valueobject.PoiStyleContext;
 import com.rika.che.utils.export.valueobject.CellStyleContext;
 import com.rika.che.utils.export.valueobject.CellStyleWrapper;
 import com.rika.che.utils.export.valueobject.DataColumn;
 import com.rika.che.utils.export.valueobject.RowStage;
-import com.google.common.collect.ImmutableSet;
 
-import static com.rika.che.utils.excel.base.PoiStyleContext.STANDARD_FONT_SIZE;
+import static com.rika.che.utils.export.valueobject.PoiStyleContext.STANDARD_FONT_SIZE;
 
 public class TitleCellStyleProcessor implements CellStyleProcessor {
 
@@ -53,6 +52,6 @@ public class TitleCellStyleProcessor implements CellStyleProcessor {
 
     @Override
     public Set<RowStage> applyStage() {
-        return ImmutableSet.of(RowStage.TITLE);
+        return Set.of(RowStage.TITLE);
     }
 }

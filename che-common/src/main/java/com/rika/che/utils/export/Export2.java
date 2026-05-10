@@ -1,12 +1,12 @@
 package com.rika.che.utils.export;
 
 import java.io.IOException;
+import java.util.ArrayList;
 import java.util.List;
 import java.util.Map;
 import java.util.Objects;
 import java.util.stream.Collectors;
 
-import org.apache.commons.collections4.CollectionUtils;
 import org.apache.poi.ss.usermodel.Cell;
 import org.apache.poi.ss.usermodel.Comment;
 import org.apache.poi.ss.usermodel.CreationHelper;
@@ -19,7 +19,7 @@ import org.apache.poi.xssf.usermodel.XSSFClientAnchor;
 import org.apache.poi.xssf.usermodel.XSSFRichTextString;
 
 import com.rika.che.utils.Streams2;
-import com.rika.che.utils.excel.base.PoiStyleContext;
+import com.rika.che.utils.export.valueobject.PoiStyleContext;
 import com.rika.che.utils.export.processor.cell.CellProcessorChain;
 import com.rika.che.utils.export.processor.row.TitleRowHeightSetter;
 import com.rika.che.utils.export.valueobject.DataColumn;
@@ -29,11 +29,6 @@ import com.rika.che.utils.export.valueobject.MergeCellMetadata;
 import com.rika.che.utils.export.valueobject.RowStage;
 import com.rika.che.utils.export.valueprovider.ValueProvider;
 import com.rika.che.utils.export.valueprovider.ValueProviderFactory;
-import com.rika.che.utils.valueHolder.IValueHolder;
-import com.google.common.base.Preconditions;
-import com.google.common.collect.Iterables;
-import com.google.common.collect.Lists;
-import com.google.common.collect.Maps;
 
 import lombok.experimental.UtilityClass;
 import lombok.extern.slf4j.Slf4j;
@@ -61,6 +56,9 @@ public class Export2 {
     }
 
     public <T> SXSSFWorkbook export(String sheetName, List<DataColumn<T>> columns, List<T> data, ExportConfig exportConfig) throws IOException {
+        Objects.requireNonNull(sheetName, "sheetName must not be null");
+        Objects.requireNonNull(columns, "columns must not be null");
+        Objects.requireNonNull(exportConfig, "exportConfig must not be null");
         SXSSFWorkbook workbook = bookWithCompressTempFiles();
         export0(workbook, columns, sheetName, data, exportConfig);
         return workbook;
@@ -71,12 +69,20 @@ public class Export2 {
     }
 
     public <T> void export(SXSSFWorkbook workbook, String sheetName, List<DataColumn<T>> columns, List<T> data, ExportConfig exportConfig) throws IOException {
+        Objects.requireNonNull(workbook, "workbook must not be null");
+        Objects.requireNonNull(sheetName, "sheetName must not be null");
+        Objects.requireNonNull(columns, "columns must not be null");
+        Objects.requireNonNull(exportConfig, "exportConfig must not be null");
         export0(workbook, columns, sheetName, data, exportConfig);
     }
 
     public <T> SXSSFWorkbook export(List<String> sheetNames, List<List<DataColumn<T>>> columns, List<T> data) throws IOException {
+        Objects.requireNonNull(sheetNames, "sheetNames must not be null");
+        Objects.requireNonNull(columns, "columns must not be null");
+        if (sheetNames.size() != columns.size()) {
+            throw new IllegalArgumentException("sheet数与列配置项集合数不符");
+        }
         SXSSFWorkbook workbook = bookWithCompressTempFiles();
-        Preconditions.checkArgument(sheetNames.size() == columns.size(), "sheet数与列配置项集合数不符");
         for (int i = 0; i < sheetNames.size(); i++) {
             export0(workbook, columns.get(i), sheetNames.get(i), data, DEFAULT_EXPORT_CONFIG);
         }
@@ -91,7 +97,7 @@ public class Export2 {
             List<DataColumn<T>> leafColumns = (List<DataColumn<T>>) (List<?>) exportContext.getLeafColumns();
             SXSSFSheet sheet = exportContext.getSheet();
             List<ValueProvider> providers = ValueProviderFactory.createAll(data);
-            if (CollectionUtils.isNotEmpty(providers)) {
+            if (!providers.isEmpty()) {
                 mergeVerticalCellIfNeeded(sheet, providers, leafColumns);
                 int rowCount = 0;
                 int flushBatchSize = exportConfig.getEffectiveFlushBatchSize();
@@ -117,18 +123,12 @@ public class Export2 {
         }
         CreationHelper creationHelper = workbook.getCreationHelper();
         List<DataColumn<?>> leafColumns = extractLeafColumns(DataColumn.of(FAKE, (List) dataColumns));
-        ExportContext exportContext = new ExportContext();
+        PoiStyleContext poiStyleContext = new PoiStyleContext(workbook);
+        RowProvider rowProvider = new RowProvider(sheet, leafColumns);
+        ExportContext exportContext = new ExportContext(sheet, leafColumns, poiStyleContext, creationHelper, rowProvider);
         exportContext.setDimensionSize(obtainDimensionFieldSize(leafColumns));
-        exportContext.setSheet(sheet);
-        exportContext.setPoiStyleContext(new PoiStyleContext(workbook));
-        exportContext.setCreationHelper(creationHelper);
-        exportContext.setCellStyleMap(Maps.newHashMap());
-        exportContext.setCellColorStyleMap(Maps.newHashMap());
-        exportContext.setColumnMaxWidthMap(Maps.newHashMap());
-        exportContext.setLeafColumns(leafColumns);
         exportContext.setBoldHeader(exportConfig.isBoldHeader());
         EXPORT_CONTEXT_THREAD_LOCAL.set(exportContext);
-        exportContext.setRowProvider(new RowProvider());
         if (needCreateHeader) {
             createHeader(sheet, dataColumns);
         }
@@ -136,10 +136,10 @@ public class Export2 {
     }
 
     private List<DataColumn<?>> extractLeafColumns(DataColumn<?> column) {
-        if (CollectionUtils.isEmpty(column.getChildren())) {
-            return Lists.newArrayList(column);
+        if (column.getChildren() == null || column.getChildren().isEmpty()) {
+            return new ArrayList<>(List.of(column));
         }
-        List<DataColumn<?>> leaves = Lists.newArrayList();
+        List<DataColumn<?>> leaves = new ArrayList<>();
         for (DataColumn<?> child : column.getChildren()) {
             leaves.addAll(extractLeafColumns(child));
         }
@@ -158,57 +158,21 @@ public class Export2 {
     }
 
     private void mergeVerticalCellIfNeeded(SXSSFSheet sheet, List<ValueProvider> valueList, List<? extends DataColumn<?>> leafColumns) {
-        List<CellRangeAddress> firstColumnMergeCells = Lists.newArrayList();
+        List<CellRangeAddress> firstColumnMergeCells = new ArrayList<>();
         int rowAfterHead = RowProvider.resolveCurrentRow(sheet);
-        if (CollectionUtils.isNotEmpty(leafColumns)) {
-            DataColumn<?> firstDataColumn = Iterables.getFirst(leafColumns, null);
-            if (Objects.requireNonNull(firstDataColumn).isMergeVertically()) {
-                Object previousValue = valueList.get(0).getValue(firstDataColumn.getKey());
-                int count = 0;
-                for (int j = 0; j < valueList.size(); j++) {
-                    Object currentValue = valueList.get(j).getValue(firstDataColumn.getKey());
-                    if (Objects.equals(currentValue, previousValue)) {
-                        count++;
-                    } else {
-                        firstColumnMergeCells.add(new CellRangeAddress(rowAfterHead + j - count, rowAfterHead + j - 1, 0, 0));
-                        count = 1;
-                    }
-                    previousValue = currentValue;
-                }
-                firstColumnMergeCells.add(new CellRangeAddress(rowAfterHead + valueList.size() - count, rowAfterHead + valueList.size() - 1, 0, 0));
-            } else if (CollectionUtils.isNotEmpty(firstDataColumn.getMergeGroupKeys())) {
-                String lastSameVale = null;
-                int count = 0;
-                for (int j = 0; j < valueList.size(); j++) {
-                    String previousValue = "";
-                    ValueProvider previousValueProvider = valueList.get(j);
-                    for (String mergeKey : firstDataColumn.getMergeGroupKeys()) {
-                    Object mergeValue = previousValueProvider.getValue(mergeKey);
-                    previousValue += mergeValue + "_";
-                    }
-                    if (lastSameVale == null) {
-                        lastSameVale = previousValue;
-                    }
-                    if (Objects.equals(previousValue, lastSameVale)) {
-                        count++;
-                    } else {
-                        firstColumnMergeCells.add(new CellRangeAddress(rowAfterHead + j - count, rowAfterHead + j - 1, 0, 0));
-                        lastSameVale = previousValue;
-                        count = 1;
-                    }
-                }
-                firstColumnMergeCells.add(new CellRangeAddress(rowAfterHead + valueList.size() - count, rowAfterHead + valueList.size() - 1, 0, 0));
+        if (!leafColumns.isEmpty()) {
+            DataColumn<?> firstDataColumn = leafColumns.get(0);
+            if (firstDataColumn.isMergeVertically()) {
+                collectMergeCellsByValue(valueList, rowAfterHead, firstDataColumn.getKey(), firstColumnMergeCells);
+            } else if (firstDataColumn.getMergeGroupKeys() != null && !firstDataColumn.getMergeGroupKeys().isEmpty()) {
+                collectMergeCellsByGroupKeys(valueList, rowAfterHead, firstDataColumn.getMergeGroupKeys(), firstColumnMergeCells);
             }
         }
-        List<CellRangeAddress> mergeCells = Lists.newArrayList();
-        if (CollectionUtils.isNotEmpty(firstColumnMergeCells)) {
+        List<CellRangeAddress> mergeCells = new ArrayList<>();
+        if (!firstColumnMergeCells.isEmpty()) {
             for (int i = 1; i < leafColumns.size(); i++) {
                 DataColumn<?> dataColumn = leafColumns.get(i);
-                if (dataColumn.isMergeVertically()) {
-                    for (CellRangeAddress firstColumnMergeCell : firstColumnMergeCells) {
-                        mergeCells.add(new CellRangeAddress(firstColumnMergeCell.getFirstRow(), firstColumnMergeCell.getLastRow(), i, i));
-                    }
-                } else if (dataColumn.isFollowFirstColumnMerge()) {
+                if (dataColumn.isMergeVertically() || dataColumn.isFollowFirstColumnMerge()) {
                     for (CellRangeAddress firstColumnMergeCell : firstColumnMergeCells) {
                         mergeCells.add(new CellRangeAddress(firstColumnMergeCell.getFirstRow(), firstColumnMergeCell.getLastRow(), i, i));
                     }
@@ -223,23 +187,63 @@ public class Export2 {
         });
     }
 
+    private void collectMergeCellsByValue(List<ValueProvider> valueList, int rowAfterHead, String key, List<CellRangeAddress> result) {
+        Object previousValue = valueList.get(0).getValue(key);
+        int count = 0;
+        for (int j = 0; j < valueList.size(); j++) {
+            Object currentValue = valueList.get(j).getValue(key);
+            if (Objects.equals(currentValue, previousValue)) {
+                count++;
+            } else {
+                result.add(new CellRangeAddress(rowAfterHead + j - count, rowAfterHead + j - 1, 0, 0));
+                count = 1;
+            }
+            previousValue = currentValue;
+        }
+        result.add(new CellRangeAddress(rowAfterHead + valueList.size() - count, rowAfterHead + valueList.size() - 1, 0, 0));
+    }
+
+    private void collectMergeCellsByGroupKeys(List<ValueProvider> valueList, int rowAfterHead, List<String> mergeGroupKeys, List<CellRangeAddress> result) {
+        String lastSameValue = null;
+        int count = 0;
+        for (int j = 0; j < valueList.size(); j++) {
+            ValueProvider currentProvider = valueList.get(j);
+            StringBuilder sb = new StringBuilder();
+            for (String mergeKey : mergeGroupKeys) {
+                sb.append(currentProvider.getValue(mergeKey)).append('_');
+            }
+            String currentMergeKey = sb.toString();
+            if (lastSameValue == null) {
+                lastSameValue = currentMergeKey;
+            }
+            if (Objects.equals(currentMergeKey, lastSameValue)) {
+                count++;
+            } else {
+                result.add(new CellRangeAddress(rowAfterHead + j - count, rowAfterHead + j - 1, 0, 0));
+                lastSameValue = currentMergeKey;
+                count = 1;
+            }
+        }
+        result.add(new CellRangeAddress(rowAfterHead + valueList.size() - count, rowAfterHead + valueList.size() - 1, 0, 0));
+    }
+
     private int getColumnWidth(int charsetNum) {
         return 256 * Math.min(charsetNum, CELL_WIDTH_MAX_CHARSET_NUM);
     }
 
     private int getColumnDepth(DataColumn<?> exportColumn) {
-        if (CollectionUtils.isEmpty(exportColumn.getChildren())) {
+        if (exportColumn.getChildren() == null || exportColumn.getChildren().isEmpty()) {
             return 1;
         }
         return 1 + exportColumn.getChildren().stream().map(Export2::getColumnDepth).max(Integer::compareTo).orElse(0);
     }
 
     private int obtainDimensionFieldSize(List<DataColumn<?>> exportColumns) {
-        List<DataColumn<?>> dimensions = Streams2.filter(exportColumns, d -> CollectionUtils.isNotEmpty(d.getDimensions()));
-        if (CollectionUtils.isEmpty(dimensions)) {
+        List<DataColumn<?>> dimensions = Streams2.filter(exportColumns, d -> d.getDimensions() != null && !d.getDimensions().isEmpty());
+        if (dimensions.isEmpty()) {
             return 0;
         }
-        return Iterables.getLast(dimensions).getDimensions().size();
+        return dimensions.get(dimensions.size() - 1).getDimensions().size();
     }
 
     private void createTitleRowByMeta(List<MergeCellMetadata> metas) {
@@ -260,8 +264,8 @@ public class Export2 {
     }
 
     private MetadataWrapper processHeaderCellMergeMeta(DataColumn<?> column, int depth, int currentRow, int currentCol) {
-        List<MergeCellMetadata> mergeCellMetas = Lists.newArrayList();
-        if (CollectionUtils.isEmpty(column.getChildren())) {
+        List<MergeCellMetadata> mergeCellMetas = new ArrayList<>();
+        if (column.getChildren() == null || column.getChildren().isEmpty()) {
             mergeCellMetas.add(new MergeCellMetadata(currentRow, currentRow + depth - 1, currentCol, currentCol, column, true));
             return new MetadataWrapper(mergeCellMetas, 1);
         } else {
@@ -291,6 +295,9 @@ public class Export2 {
         for (MergeCellMetadata cellData : mergeCellMetas) {
             int columnIndex = cellData.getStartCol();
             Row row = rowProvider.accessRow(cellData.getStartRow());
+            if (row == null) {
+                continue;
+            }
             DataColumn<?> sourceColumn = cellData.getSourceColumn();
             if (!cellData.isLeaf() && sourceColumn.isWrapText()) {
                 String title = sourceColumn.getTitle();
@@ -320,13 +327,5 @@ public class Export2 {
         sheet.flushRows();
     }
 
-    private class MetadataWrapper {
-        private final List<MergeCellMetadata> metas;
-        private final int span;
-
-        public MetadataWrapper(List<MergeCellMetadata> metas, int span) {
-            this.metas = metas;
-            this.span = span;
-        }
-    }
+    private record MetadataWrapper(List<MergeCellMetadata> metas, int span) {}
 }

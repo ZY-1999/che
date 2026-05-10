@@ -1,14 +1,15 @@
 package com.rika.che.utils.export.processor.cell;
 
 import java.math.BigDecimal;
+import java.util.function.Function;
 
 import org.apache.poi.common.usermodel.HyperlinkType;
 import org.apache.poi.ss.usermodel.Cell;
 import org.apache.poi.ss.usermodel.CreationHelper;
 import org.apache.poi.ss.usermodel.Hyperlink;
+import org.jspecify.annotations.Nullable;
 
 import com.rika.che.utils.export.processor.value.ExportValueProcessorChain;
-import java.util.function.Function;
 import com.rika.che.utils.export.valueobject.DataColumn;
 import com.rika.che.utils.export.valueprovider.ValueProvider;
 
@@ -16,7 +17,7 @@ import com.rika.che.utils.export.valueprovider.ValueProvider;
 public class SetCellValueProcessor implements CellProcessor {
 
     @Override
-    public void processCell(DataColumn<?> dataColumn, Cell cell, ValueProvider valueProvider) {
+    public void processCell(DataColumn<?> dataColumn, Cell cell, @Nullable ValueProvider valueProvider) {
         Object value = ExportValueProcessorChain.applyExportValueProcessors(dataColumn, valueProvider, cell.getColumnIndex());
         if (value != null) {
             if (value instanceof String) {

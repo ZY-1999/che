@@ -1,8 +1,9 @@
 package com.rika.che.utils.export.processor.value;
 
+import java.util.ArrayList;
 import java.util.List;
 
-import org.apache.commons.compress.utils.Lists;
+import org.jspecify.annotations.Nullable;
 
 import com.rika.che.utils.export.valueobject.DataColumn;
 import com.rika.che.utils.export.valueobject.ExportContext;
@@ -15,7 +16,7 @@ import static com.rika.che.utils.export.Export2.EXPORT_CONTEXT_THREAD_LOCAL;
 
 public class ExportValueProcessorChain {
 
-    private static final List<ExportValueProcessor> EXPORT_VALUE_PROCESSORS = Lists.newArrayList();
+    private static final List<ExportValueProcessor> EXPORT_VALUE_PROCESSORS = new ArrayList<>();
 
     static {
         EXPORT_VALUE_PROCESSORS.add(new TitleValueProcessor());
@@ -25,7 +26,8 @@ public class ExportValueProcessorChain {
         EXPORT_VALUE_PROCESSORS.add(new MaximumColumnWidthCacheProcessor());
     }
 
-    public static Object applyExportValueProcessors(DataColumn<?> dataColumn, ValueProvider valueProvider, int columnIndex) {
+    @Nullable
+    public static Object applyExportValueProcessors(DataColumn<?> dataColumn, @Nullable ValueProvider valueProvider, int columnIndex) {
         ExportContext exportContext = EXPORT_CONTEXT_THREAD_LOCAL.get();
         RowStage activeStage = exportContext.getActiveStage();
         ExportValueContext exportValueContext = new ExportValueContext(dataColumn, valueProvider, columnIndex);

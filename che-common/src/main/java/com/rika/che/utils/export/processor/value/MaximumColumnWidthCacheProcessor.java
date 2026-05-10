@@ -4,12 +4,13 @@ import java.util.Map;
 import java.util.Optional;
 import java.util.Set;
 
+import org.jspecify.annotations.Nullable;
+
 import com.rika.che.utils.export.valueobject.DataColumn;
 import com.rika.che.utils.export.valueobject.ExportContext;
 import com.rika.che.utils.export.valueobject.ExportValueContext;
 import com.rika.che.utils.export.valueobject.RowStage;
 import com.rika.che.utils.export.valueobject.ValueWrapper;
-import com.google.common.collect.ImmutableSet;
 
 import static com.rika.che.utils.export.Export2.EXPORT_CONTEXT_THREAD_LOCAL;
 
@@ -19,7 +20,7 @@ public class MaximumColumnWidthCacheProcessor implements ExportValueProcessor {
 
     @Override
     public Set<RowStage> applyStage() {
-        return ImmutableSet.of(RowStage.TITLE, RowStage.NORMAL);
+        return Set.of(RowStage.TITLE, RowStage.NORMAL);
     }
 
     @Override
@@ -31,7 +32,7 @@ public class MaximumColumnWidthCacheProcessor implements ExportValueProcessor {
         }
     }
 
-    public static void maximumColumnWidth(String key, Object value, Integer width) {
+    public static void maximumColumnWidth(String key, @Nullable Object value, @Nullable Integer width) {
         Integer bytes = Optional.ofNullable(value).map(Object::toString).map(String::getBytes).map(t -> t.length).orElse(0);
         Integer charsetNum = Optional.ofNullable(width)
                 .orElseGet(() -> Math.max(STANDARD_CHARSET_NUM, bytes));

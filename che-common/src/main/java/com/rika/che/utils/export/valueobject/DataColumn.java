@@ -9,6 +9,7 @@ import java.util.function.Function;
 
 import org.apache.poi.ss.usermodel.HorizontalAlignment;
 import org.apache.poi.ss.usermodel.IndexedColors;
+import org.jspecify.annotations.Nullable;
 
 import lombok.AllArgsConstructor;
 import lombok.Builder;
@@ -24,49 +25,67 @@ public class DataColumn<T> {
 
     private String key;
 
-    private String title;
+    @Builder.Default
+    private String title = "";
 
+    @Nullable
     private List<DataColumn<T>> children;
 
+    @Nullable
     private BiFunction<T, DataColumn<T>, Object> valueRenderer;
 
+    @Nullable
     private Function<T, String> hyperlink;
 
+    @Nullable
     private ColumnFormat format;
 
     private boolean forceString;
 
+    @Nullable
     private List<String> dimensions;
 
     @Builder.Default
     private boolean dimensionAsPrefix = true;
 
+    @Nullable
     private Float headerHeight;
 
+    @Nullable
     private String headerNote;
 
+    @Nullable
     private Boolean boldHeader;
 
+    @Nullable
     private Color headerBackgroundColor;
 
+    @Nullable
     private HorizontalAlignment headerAlignment;
 
+    @Nullable
     private IndexedColors headerFontColor;
 
+    @Nullable
     private Integer width;
 
     private boolean wrapText;
 
+    @Nullable
     private HorizontalAlignment alignment;
 
+    @Nullable
     private IndexedColors backgroundColor;
 
+    @Nullable
     private BiFunction<T, DataColumn<T>, Color> dynamicBackgroundColor;
 
+    @Nullable
     private BiFunction<T, DataColumn<T>, String> noteRenderer;
 
     private boolean mergeVertically;
 
+    @Nullable
     private List<String> mergeGroupKeys;
 
     private boolean followFirstColumnMerge;

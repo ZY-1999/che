@@ -1,13 +1,7 @@
 package com.rika.che.utils.valueHolder;
 
-import java.beans.IntrospectionException;
-import java.beans.Introspector;
-import java.beans.PropertyDescriptor;
-import java.lang.reflect.Field;
 import java.lang.reflect.Method;
-import java.util.ArrayList;
 import java.util.HashMap;
-import java.util.HashSet;
 import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Map;
@@ -15,6 +9,7 @@ import java.util.Set;
 import java.util.concurrent.ConcurrentHashMap;
 
 import com.rika.che.utils.Strings2;
+import com.rika.che.utils.bean.BeanAccessor;
 
 public class ValueHolderMetaUtils {
 
@@ -93,26 +88,17 @@ public class ValueHolderMetaUtils {
     }
 
     static Map<String, Object> beanToMap(Object bean, boolean snakeCase) {
-        try {
-            Map<String, Object> valueMap = new LinkedHashMap<>();
-            PropertyDescriptor[] propertyDescriptors = Introspector.getBeanInfo(bean.getClass()).getPropertyDescriptors();
-            for (PropertyDescriptor pd : propertyDescriptors) {
-                Method getter = pd.getReadMethod();
-                Method setter = pd.getWriteMethod();
-                if (getter == null || setter == null) continue;
-                String fieldName = pd.getName();
-                if ("class".equals(fieldName)) continue;
-                try {
-                    Object value = getter.invoke(bean);
-                    String key = snakeCase ? Strings2.camelToUnderscore(fieldName) : fieldName;
-                    valueMap.put(key, value);
-                } catch (Exception ignored) {
-                }
+        Map<String, Method> accessors = BeanAccessor.accessors(bean.getClass());
+        Map<String, Object> valueMap = new LinkedHashMap<>();
+        for (Map.Entry<String, Method> entry : accessors.entrySet()) {
+            try {
+                Object value = entry.getValue().invoke(bean);
+                String key = snakeCase ? Strings2.camelToUnderscore(entry.getKey()) : entry.getKey();
+                valueMap.put(key, value);
+            } catch (Exception ignored) {
             }
-            return valueMap;
-        } catch (IntrospectionException e) {
-            throw new RuntimeException(e);
         }
+        return valueMap;
     }
 
     static ValueHolderMeta createValueHolderMetaByClazz(Class<?> clazz, boolean snakeCase) {
@@ -131,46 +117,12 @@ public class ValueHolderMetaUtils {
     }
 
     private static ValueHolderMeta buildValueHolderMeta(Class<?> clazz, boolean snakeCase) {
-        try {
-            List<Field> allFields = getAllField(clazz);
-            ValueHolderMeta valueHolderMeta = new ValueHolderMeta(allFields.size(), true);
-            PropertyDescriptor[] propertyDescriptors = Introspector.getBeanInfo(clazz).getPropertyDescriptors();
-            Map<String, PropertyDescriptor> fieldNameDescriptorMap = new HashMap<>();
-            for (PropertyDescriptor pd : propertyDescriptors) {
-                fieldNameDescriptorMap.put(pd.getName(), pd);
-            }
-            for (Field field : allFields) {
-                PropertyDescriptor pd = fieldNameDescriptorMap.get(field.getName());
-                if (pd == null) continue;
-                Method getter = pd.getReadMethod();
-                Method setter = pd.getWriteMethod();
-                String fieldName = pd.getName();
-                if (getter == null || setter == null) continue;
-                if (snakeCase) {
-                    valueHolderMeta.addProperty(Strings2.camelToUnderscore(fieldName), getter.getReturnType());
-                } else {
-                    valueHolderMeta.addProperty(fieldName, getter.getReturnType());
-                }
-            }
-            return valueHolderMeta;
-        } catch (IntrospectionException e) {
-            throw new RuntimeException(e);
+        Map<String, Method> accessors = BeanAccessor.accessors(clazz);
+        ValueHolderMeta valueHolderMeta = new ValueHolderMeta(accessors.size(), true);
+        for (Map.Entry<String, Method> entry : accessors.entrySet()) {
+            String fieldName = snakeCase ? Strings2.camelToUnderscore(entry.getKey()) : entry.getKey();
+            valueHolderMeta.addProperty(fieldName, entry.getValue().getReturnType());
         }
-    }
-
-    @SuppressWarnings("DuplicatedCode")
-    private static List<Field> getAllField(Class<?> clazz) {
-        List<Field> fields = new ArrayList<>();
-        Set<String> existFields = new HashSet<>();
-        while (clazz != null) {
-            for (Field field : clazz.getDeclaredFields()) {
-                if (!existFields.contains(field.getName())) {
-                    existFields.add(field.getName());
-                    fields.add(field);
-                }
-            }
-            clazz = clazz.getSuperclass();
-        }
-        return fields;
+        return valueHolderMeta;
     }
 }

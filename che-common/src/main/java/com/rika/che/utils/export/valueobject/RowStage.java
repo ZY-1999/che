@@ -2,8 +2,6 @@ package com.rika.che.utils.export.valueobject;
 
 import java.util.Set;
 
-import com.google.common.collect.ImmutableSet;
-
 public enum RowStage {
     TITLE, NORMAL;
 
@@ -11,6 +9,6 @@ public enum RowStage {
         return this == NORMAL;
     }
 
-    public static final Set<RowStage> DATA_STAGE = ImmutableSet.of(NORMAL);
-    public static final Set<RowStage> ALL = ImmutableSet.of(TITLE, NORMAL);
+    public static final Set<RowStage> DATA_STAGE = Set.of(NORMAL);
+    public static final Set<RowStage> ALL = Set.of(TITLE, NORMAL);
 }
